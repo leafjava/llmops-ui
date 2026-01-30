@@ -10,6 +10,15 @@ const router = createRouter({
       component: () => import("@/views/layouts/DefaultLayout.vue"),
 			children:[
 				{
+					path:'',
+					redirect:'home' //重定向
+				},
+				{
+					path:'home',
+					name:'pages-home',
+					component:() => import('@/views/pages/HomeView.vue')
+				},
+				{
 					path:'space/apps',
 					name:'space-apps-list',
 					component:() => import('@/views/space/apps/ListView.vue')
