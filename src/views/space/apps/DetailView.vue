@@ -104,21 +104,27 @@
 	</div>
 	<a-button @click="debug">发起请求</a-button>
 </template>
-<script setup>
+<script setup lang="ts">
 import {post} from '@/utils/request'
 import {ref} from 'vue'
 import {Message} from '@arco-design/web-vue'
+import {debugApp} from '@/services/app'
+import {useRoute} from 'vue-router'
 
 // 1.定义交互所需的数据
 const query = ref('')
 const messages = ref([])
 const isLoading = ref(false)
+const route = useRoute()
 
-function clearMessages(){
+// function clearMessages(){
+// 	messages.value = []
+// }
+const clearMessages = () => {
 	messages.value = []
 }
 
-async function send(){
+const send = async () => {
 	// 1.获取用户输入的数据,并校验值是否存在
 	if(!query.value){
 		Message.error('用户提问不能为空')
@@ -131,31 +137,65 @@ async function send(){
 		return
 	}
 
-	// 3.提取用户的输入信息
-	const humanQuery = query.value
-	messages.value.push({
-		role:'human',
-		content:humanQuery
-	})
+	try {
+		const humanQuery = query.value
+
+		messages.value.push({
+			role:'human',
+			content:humanQuery
+		})
+
+		query.value = ''
+
+    isLoading.value = true
+
+		// const response = await post('/apps/d27689bd-e829-4a1b-ab39-9e6895d22cf6/debug',{
+		// 	body:{
+		// 		query:humanQuery
+		// 	}
+		// })
+		// const content = response.data.content
+
+		const response = await debugApp(route.params.app_id as string,humanQuery)
+
+		const content = response.data.content
+
+
+		messages.value.push({
+			role:'ai',
+			content
+		})
+
+
+	} finally {
+		isLoading.value = false
+	}
+
+	// // 3.提取用户的输入信息
+	// const humanQuery = query.value
+	// messages.value.push({
+	// 	role:'human',
+	// 	content:humanQuery
+	// })
 
 	// 4.清空输入框
-	query.value = ''
+	// query.value = ''
 
 	// 5.发起api请求
-	isLoading.value = true
-	const response = await post('/apps/d27689bd-e829-4a1b-ab39-9e6895d22cf6/debug',{
-		body:{
-			query:humanQuery
-		}
-	})
+	// isLoading.value = true
+	// const response = await post('/apps/d27689bd-e829-4a1b-ab39-9e6895d22cf6/debug',{
+	// 	body:{
+	// 		query:humanQuery
+	// 	}
+	// })
 
-	const content = response.data.content
+	// const content = response.data.content
 
-	messages.value.push({
-		role:'ai',
-		content
-	})
-	isLoading.value = false
+	// messages.value.push({
+	// 	role:'ai',
+	// 	content
+	// })
+	// isLoading.value = false
 }
 
 

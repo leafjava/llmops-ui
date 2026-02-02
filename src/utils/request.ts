@@ -2,7 +2,8 @@
 // 2.不需要写api前缀,比如http://localhost:5000
 // 3.我们经常使用get和post,需要对着两个方法进行封装
 // 4.每次获取数据都要使用response.json()才可以获取数据,需要封装
-import { apiPrefix } from '@/config'
+import { Message } from '@arco-design/web-vue'
+import { apiPrefix,httpCode } from '@/config'
 
 // 1.超时时间为100s
 const TIME_OUT = 100000
@@ -72,13 +73,23 @@ const baseFetch = <T>(url:string,fetchOptions:FetchOptionType):Promise<T> => {
 				reject("接口已超时")
 			}, TIME_OUT)
 		}),
-		// 发起一个正常请求
+		// 12.发起一个正常请求
 		new Promise((resolve,reject) => {
-			globalThis.fetch(urlWithPrefix,options as RequestInit).then((res) => {
-				resolve(res.json())
-			}).catch(err => {
-				reject(err)
-			})
+			globalThis
+				.fetch(urlWithPrefix,options as RequestInit)
+				.then(async (res) => {
+					const json = await res.json()
+					if(json.code === httpCode.success){
+						resolve(json)
+					} else {
+						Message.error(json.message || '请求出错')
+						reject(new Error(json.message || '请求出错'))
+					}
+					// resolve(res.json())
+				}).catch(err => {
+					Message.error(err.message || '请求出错')
+					reject(err)
+				})
 		})
 	]) as Promise<T>
 
