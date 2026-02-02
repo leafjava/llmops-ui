@@ -26,7 +26,7 @@
 				<!-- 调试对话界面 -->
 				<div class="h-full min-h-0 px-6 py-7 overflow-x-hidden overflow-y-scroll scrollbar-w-none">
 					<!-- 人类消息 -->
-					<div class="flex flex-row gap-2 mb-6">
+					<div class="flex flex-row gap-2" style="margin-bottom: 20px;">
 						<!-- 头像 -->
 						<a-avatar :style="{ backgroundColor: '#3370ff' }" class="flex-shrink-0" :size="30">慕</a-avatar>
 						<!-- 实际消息 -->
@@ -38,7 +38,7 @@
 						</div>
 					</div>
 					<!-- AI消息 -->
-					<div class="flex flex-row gap-2 mb-6">
+					<div class="flex flex-row gap-2" style="margin-bottom: 20px;">
 						<!-- 头像 -->
 						<a-avatar :style="{ backgroundColor: '#00d0b6' }" class="flex-shrink-0" :size="30">
 							<icon-apps/>
@@ -52,7 +52,7 @@
 						</div>
 					</div>
 					<!-- AI加载状态 -->
-					<div class="flex flex-row gap-2 mb-6">
+					<div class="flex flex-row gap-2" style="margin-bottom: 20px;">
 						<!-- 头像 -->
 						<a-avatar :style="{ backgroundColor: '#00d0b6' }" class="flex-shrink-0" :size="30">
 							<icon-apps/>
