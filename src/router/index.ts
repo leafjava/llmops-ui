@@ -44,6 +44,11 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
     },
+		{
+			path:'/space/apps/:app_id',
+			name:'space-apps-detail',
+			component:() => import('@/views/space/apps/DetailView.vue')
+		}
   ],
 })
 

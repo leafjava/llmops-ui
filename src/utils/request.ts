@@ -19,15 +19,15 @@ const baseFetchOptions = {
 	redirect:'follow'
 }
 
-// fetch参数类型
+// 3. fetch参数类型
 type FetchOptionType = Omit<RequestInit,'body'> & {
 	params?:Record<string,any>,
 	body?:BodyInit | Record<string,any> | null
 }
 
-// 2.封装基础的fetch请求
+// 4.封装基础的fetch请求
 const baseFetch = <T>(url:string,fetchOptions:FetchOptionType):Promise<T> => {
-	// 将所有的配置信息合并起来
+	// 5.将所有的配置信息合并起来
 	// return new Promise<T>((resolve,reject) => {
 
 	// })
@@ -37,5 +37,63 @@ const baseFetch = <T>(url:string,fetchOptions:FetchOptionType):Promise<T> => {
 	)
 
 	// 组装url
-	let urlWithPrefix = `${apiPrefix}${url}`
+	let urlWithPrefix = `${apiPrefix}${url.startsWith('/') ? url : `/${url}`}`
+
+	// 解构出对应的请求方法、params、body参数
+	const {method,params,body} = options
+	// 如果请求是GET方法,并且传递了params参数
+	if(method === 'GET' && params){
+		const paramsArray:string[] = []
+		Object.keys(params).forEach(key => {
+			// key=value&key2=value2
+			paramsArray.push(`${key}=${encodeURIComponent(params[key])}`)
+		})
+		// 1.https://immoc.com/?name=imooc&
+		// 2.https://imooc.com?key1=value2
+		if(urlWithPrefix.search(/\?/) === -1){
+			urlWithPrefix += `?${paramsArray.join('&')}`
+		} else {
+			urlWithPrefix += `&${paramsArray.join('&')}`
+		}
+
+		delete options.params
+	}
+
+	// 9.处理post传递的数据
+	if(body){
+		options.body = JSON.stringify(body)
+	}
+
+	// 10.同时发起两个Promise(或者是说两个操作,看谁先返回,就先结束)
+	return Promise.race([
+		// 11.使用定时器来检测是否超时
+		new Promise((resolve, reject) => {
+			setTimeout(()=>{
+				reject("接口已超时")
+			}, TIME_OUT)
+		}),
+		// 发起一个正常请求
+		new Promise((resolve,reject) => {
+			globalThis.fetch(urlWithPrefix,options as RequestInit).then((res) => {
+				resolve(res.json())
+			}).catch(err => {
+				reject(err)
+			})
+		})
+	]) as Promise<T>
+
+}
+
+export const request = <T>(url:string,options = {}) => {
+	return baseFetch<T>(url,options)
+}
+
+export const get = <T>(url:string,options={}) => {
+	return request<T>(url,Object.assign({},options,{
+		method:'GET'
+	}))
+}
+
+export const post = <T>(url:string,options = {}) => {
+	return request<T>(url,Object.assign({},options,{method:'POST'}))
 }
