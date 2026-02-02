@@ -33,3 +33,9 @@ a,
     padding: 0 2rem;
   }
 } */
+
+@layer base {
+	.scrollbar-w-none {
+		scrollbar-width:none;
+	}
+}
